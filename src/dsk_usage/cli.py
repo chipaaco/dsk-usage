@@ -94,7 +94,7 @@ def main() -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"today {format_money(spent, currency)}")
+    print(f"today ~{format_money(spent, currency)}")
     print(peak_line(now))
     print(f"balance {format_money(balance, currency)}")
     return 0

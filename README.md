@@ -4,7 +4,7 @@ Minimal non-interactive CLI for DeepSeek API spend and peak-hour pricing.
 
 ```text
 $ dsk-usage
-today $0.0042
+today ~$0.0042
 off-peak, peak in 10h 46m
 balance $12.34
 ```
@@ -46,6 +46,7 @@ The balance at the first run of each local day becomes the baseline, and the bal
 observed on later runs are added up. Balance increases (top-ups) are ignored. Usage before the
 first run of the day is not counted. State lives in `~/.local/state/dsk-usage/state.json`
 (`$XDG_STATE_HOME` is respected). Balance precision also limits precision of the daily figure.
+The `~` in the `today` line marks it as an approximation.
 
 If both USD and CNY balances are returned, USD is used.
 
