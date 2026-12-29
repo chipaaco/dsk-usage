@@ -1,7 +1,14 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from dsk_usage.peak import format_duration, is_peak, next_change, peak_line
+from dsk_usage.peak import (
+    format_duration,
+    is_peak,
+    next_change,
+    offpeak_line,
+    offpeak_ranges,
+    peak_line,
+)
 
 UTC = timezone.utc
 ART = timezone(timedelta(hours=-3))
@@ -81,6 +88,28 @@ class PeakTests(unittest.TestCase):
             peak_line(datetime(2026, 12, 28, 2, 30, tzinfo=UTC)),
             "peak, off-peak in 1h 30m",
         )
+
+    def test_offpeak_ranges(self) -> None:
+        # Tuesday in ART: local peak is 00:00-01:00, 03:00-07:00 and 22:00-24:00.
+        tuesday = datetime(2026, 12, 29, 12, 0, tzinfo=ART)
+        self.assertEqual(offpeak_ranges(tuesday), [("01:00", "03:00"), ("07:00", "22:00")])
+        self.assertEqual(offpeak_line(tuesday), "(01:00-03:00; 07:00-22:00)")
+
+        # Friday night in ART is already Saturday UTC: off-peak until midnight.
+        friday = datetime(2026, 12, 25, 12, 0, tzinfo=ART)
+        self.assertEqual(offpeak_ranges(friday), [("01:00", "03:00"), ("07:00", "24:00")])
+
+        # Weekends are off-peak all day.
+        saturday = datetime(2026, 12, 26, 12, 0, tzinfo=ART)
+        self.assertEqual(offpeak_ranges(saturday), [("00:00", "24:00")])
+
+        # Sunday is off-peak until the Monday UTC peak starts at 22:00 ART.
+        sunday = datetime(2026, 12, 27, 12, 0, tzinfo=ART)
+        self.assertEqual(offpeak_ranges(sunday), [("00:00", "22:00")])
+
+        # Sept 30 2026 is followed by a Chinese holiday in UTC, so 22:00-24:00 is off-peak.
+        eve = datetime(2026, 9, 30, 12, 0, tzinfo=ART)
+        self.assertEqual(offpeak_ranges(eve), [("01:00", "03:00"), ("07:00", "24:00")])
 
 
 if __name__ == "__main__":

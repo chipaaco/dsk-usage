@@ -9,7 +9,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from .peak import peak_line
+from .peak import offpeak_line, peak_line
 from .track import format_money, update_today
 
 BALANCE_URL = "https://api.deepseek.com/user/balance"
@@ -96,6 +96,7 @@ def main() -> int:
 
     print(f"today ~{format_money(spent, currency)}")
     print(peak_line(now))
+    print(offpeak_line(now))
     print(f"balance {format_money(balance, currency)}")
     return 0
 

@@ -100,3 +100,35 @@ def peak_line(now: datetime) -> str:
     if is_peak(utc):
         return f"peak, off-peak in {wait}"
     return f"off-peak, peak in {wait}"
+
+
+def offpeak_ranges(now: datetime) -> list[tuple[str, str]]:
+    local = now if now.tzinfo is not None else now.astimezone()
+    day_start = datetime.combine(local.date(), time(0), tzinfo=local.tzinfo)
+    day_end = day_start + timedelta(days=1)
+    ranges: list[tuple[datetime, datetime]] = []
+    start: datetime | None = None
+    cursor = day_start
+    step = timedelta(minutes=1)
+    while cursor < day_end:
+        if not is_peak(cursor):
+            if start is None:
+                start = cursor
+        elif start is not None:
+            ranges.append((start, cursor))
+            start = None
+        cursor += step
+    if start is not None:
+        ranges.append((start, day_end))
+
+    def label(moment: datetime, end: bool = False) -> str:
+        if end and moment == day_end:
+            return "24:00"
+        return moment.strftime("%H:%M")
+
+    return [(label(a), label(b, end=True)) for a, b in ranges]
+
+
+def offpeak_line(now: datetime) -> str:
+    ranges = offpeak_ranges(now)
+    return "(" + "; ".join(f"{start}-{end}" for start, end in ranges) + ")"
