@@ -93,15 +93,6 @@ def format_duration(delta: timedelta) -> str:
     return f"{minutes}m"
 
 
-def peak_line(now: datetime) -> str:
-    utc = now.astimezone(timezone.utc)
-    change, _ = next_change(utc)
-    wait = format_duration(change - utc)
-    if is_peak(utc):
-        return f"peak, off-peak in {wait}"
-    return f"off-peak, peak in {wait}"
-
-
 def offpeak_ranges(now: datetime) -> list[tuple[str, str]]:
     local = now if now.tzinfo is not None else now.astimezone()
     day_start = datetime.combine(local.date(), time(0), tzinfo=local.tzinfo)
@@ -123,7 +114,9 @@ def offpeak_ranges(now: datetime) -> list[tuple[str, str]]:
 
     def label(moment: datetime, end: bool = False) -> str:
         if end and moment == day_end:
-            return "24:00"
+            return "24"
+        if moment.minute == 0:
+            return f"{moment.hour:02d}"
         return moment.strftime("%H:%M")
 
     return [(label(a), label(b, end=True)) for a, b in ranges]
@@ -132,3 +125,13 @@ def offpeak_ranges(now: datetime) -> list[tuple[str, str]]:
 def offpeak_line(now: datetime) -> str:
     ranges = offpeak_ranges(now)
     return "(" + "; ".join(f"{start}-{end}" for start, end in ranges) + ")"
+
+
+def peak_line(now: datetime) -> str:
+    utc = now.astimezone(timezone.utc)
+    change, _ = next_change(utc)
+    wait = format_duration(change - utc)
+    windows = offpeak_line(now)
+    if is_peak(utc):
+        return f"peak, off-peak {windows} in {wait}"
+    return f"off-peak {windows}, peak in {wait}"

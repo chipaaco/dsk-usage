@@ -81,35 +81,43 @@ class PeakTests(unittest.TestCase):
         self.assertEqual(format_duration(timedelta(hours=8)), "8h")
         self.assertEqual(format_duration(timedelta(seconds=30)), "1m")
         self.assertEqual(
-            peak_line(datetime(2026, 12, 28, 14, 14, tzinfo=UTC)),
-            "off-peak, peak in 10h 46m",
+            peak_line(datetime(2026, 12, 28, 11, 14, tzinfo=ART)),
+            "off-peak (01-03; 07-22), peak in 10h 46m",
         )
         self.assertEqual(
-            peak_line(datetime(2026, 12, 28, 2, 30, tzinfo=UTC)),
-            "peak, off-peak in 1h 30m",
+            peak_line(datetime(2026, 12, 29, 4, 0, tzinfo=ART)),
+            "peak, off-peak (01-03; 07-22) in 3h",
         )
 
     def test_offpeak_ranges(self) -> None:
-        # Tuesday in ART: local peak is 00:00-01:00, 03:00-07:00 and 22:00-24:00.
+        # Tuesday in ART: local peak is 00-01, 03-07 and 22-24.
         tuesday = datetime(2026, 12, 29, 12, 0, tzinfo=ART)
-        self.assertEqual(offpeak_ranges(tuesday), [("01:00", "03:00"), ("07:00", "22:00")])
-        self.assertEqual(offpeak_line(tuesday), "(01:00-03:00; 07:00-22:00)")
+        self.assertEqual(offpeak_ranges(tuesday), [("01", "03"), ("07", "22")])
+        self.assertEqual(offpeak_line(tuesday), "(01-03; 07-22)")
 
         # Friday night in ART is already Saturday UTC: off-peak until midnight.
         friday = datetime(2026, 12, 25, 12, 0, tzinfo=ART)
-        self.assertEqual(offpeak_ranges(friday), [("01:00", "03:00"), ("07:00", "24:00")])
+        self.assertEqual(offpeak_ranges(friday), [("01", "03"), ("07", "24")])
 
         # Weekends are off-peak all day.
         saturday = datetime(2026, 12, 26, 12, 0, tzinfo=ART)
-        self.assertEqual(offpeak_ranges(saturday), [("00:00", "24:00")])
+        self.assertEqual(offpeak_ranges(saturday), [("00", "24")])
 
         # Sunday is off-peak until the Monday UTC peak starts at 22:00 ART.
         sunday = datetime(2026, 12, 27, 12, 0, tzinfo=ART)
-        self.assertEqual(offpeak_ranges(sunday), [("00:00", "22:00")])
+        self.assertEqual(offpeak_ranges(sunday), [("00", "22")])
 
-        # Sept 30 2026 is followed by a Chinese holiday in UTC, so 22:00-24:00 is off-peak.
+        # Sept 30 2026 is followed by a Chinese holiday in UTC, so 22-24 is off-peak.
         eve = datetime(2026, 9, 30, 12, 0, tzinfo=ART)
-        self.assertEqual(offpeak_ranges(eve), [("01:00", "03:00"), ("07:00", "24:00")])
+        self.assertEqual(offpeak_ranges(eve), [("01", "03"), ("07", "24")])
+
+        # Half-hour offsets keep minutes when they are not :00.
+        ist = timezone(timedelta(hours=5, minutes=30))
+        india = datetime(2026, 12, 29, 12, 0, tzinfo=ist)
+        self.assertEqual(
+            offpeak_ranges(india),
+            [("00", "06:30"), ("09:30", "11:30"), ("15:30", "24")],
+        )
 
 
 if __name__ == "__main__":

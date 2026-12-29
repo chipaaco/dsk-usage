@@ -5,8 +5,7 @@ Minimal non-interactive CLI for DeepSeek API spend and peak-hour pricing.
 ```text
 $ dsk-usage
 today ~$0.0042
-off-peak, peak in 10h 46m
-(01:00-03:00; 07:00-22:00)
+off-peak (01-03; 07-22), peak in 10h 46m
 balance $12.34
 ```
 
@@ -58,9 +57,10 @@ excluding Chinese public holidays. Everything else, including full weekends and 
 holidays, is off-peak at half price.
 
 The CLI computes this from UTC, so local timezone and daylight-saving changes need no
-configuration. It prints either `off-peak, peak in ...` or `peak, off-peak in ...`, followed by
-today's local off-peak periods in 24-hour format, for example `(01:00-03:00; 07:00-22:00)`.
-On weekends and Chinese public holidays the range is `(00:00-24:00)`.
+configuration. It prints the peak status with today's local off-peak periods in 24-hour format,
+for example `off-peak (01-03; 07-22), peak in 10h 46m` or
+`peak, off-peak (01-03; 07-22) in 3h`. Whole hours omit `:00`; half-hour offsets keep minutes.
+On weekends and Chinese public holidays the range is `(00-24)`.
 
 Weekday Chinese public holidays for 2026–2027 from the State Council schedules are embedded in
 `src/dsk_usage/peak.py`; update that set when the next year's schedule is published. Weekend
